@@ -9,7 +9,7 @@
 #   ./reproduce.sh --carla-full   the whole final set (211 configs) instead, ~5 h per planner -> results/carla_rerun_full/
 #
 # Needs: an NVIDIA GPU with its driver; Miniconda + git-lfs from scripts/install_prereqs.sh (no sudo). Everything else,
-# ROS 2 Humble for --carla included, is installed as conda envs by the scripts. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
+# ROS 2 Humble for --carla included, is installed as conda envs by the scripts. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels; default cu124, cu128 on RTX 50, detected).
 set -eo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD

@@ -85,6 +85,10 @@ if [ "${DOCKER:-0}" = 1 ]; then
   RLPY=/opt/venvs/plant2/bin/python
   [ -f ws/install/setup.bash ] || run "cd $ROOT/ws && colcon build --symlink-install ${SKIP[*]}"
 else
+  # a shell with the system ROS sourced (e.g. from ~/.bashrc) would load /opt/ros's rclpy over the conda env's
+  unset PYTHONPATH AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH $(compgen -v | grep '^ROS_')
+  strip() { tr : '\n' <<<"$1" | grep -v '^/opt/ros' | paste -sd:; }
+  PATH=$(strip "$PATH"); LD_LIBRARY_PATH=$(strip "${LD_LIBRARY_PATH:-}"); export PATH LD_LIBRARY_PATH
   conda activate "$ROS_ENV"
   python -c "import carla" 2>/dev/null || pip install -q "$WHEEL"
   run() { bash -c "$1"; }
