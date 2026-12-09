@@ -8,17 +8,18 @@
 #                            and compares every label with the report's run              -> results/carla_rerun/
 #   ./reproduce.sh --carla-full   the whole final set (211 configs) instead, ~5 h per planner -> results/carla_rerun_full/
 #
-# Needs: git + git-lfs, conda (Miniconda), an NVIDIA GPU with CUDA 12 drivers; for --carla also docker with the NVIDIA
-# Container Toolkit. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
+# Needs: an NVIDIA GPU with its driver; the rest (git-lfs, conda, docker + NVIDIA Container Toolkit for --carla; ROS runs
+# inside the image) comes from scripts/install_prereqs.sh. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
 set -eo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD
-command -v git-lfs >/dev/null || { echo "git-lfs is needed (apt install git-lfs)"; exit 1; }
+command -v git-lfs >/dev/null || { echo "git-lfs is needed: scripts/install_prereqs.sh"; exit 1; }
 git submodule update --init --recursive
 git -C ws/src/SNU_Tak lfs pull                       # trained weights + held-out eval windows
 
 # 1. environment (conda env with torch, the vendored PolicyFlow; checked by a 1-minute CPU smoke test)
-command -v conda >/dev/null || { echo "conda is needed (Miniconda)"; exit 1; }
+command -v conda >/dev/null || { [ -x "$HOME/miniconda3/bin/conda" ] && export PATH=$HOME/miniconda3/bin:$PATH; }
+command -v conda >/dev/null || { echo "conda is needed: scripts/install_prereqs.sh"; exit 1; }
 eval "$(conda shell.bash hook)"
 ENV=${ENV:-snu_tak}
 conda env list | grep -qE "^$ENV[[:space:]]" || ENV=$ENV ws/src/SNU_Tak/tools/setup_env.sh
