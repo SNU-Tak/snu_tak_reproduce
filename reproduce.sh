@@ -35,6 +35,9 @@ cp -r ws/src/SNU_Tak/results/repro/. results/simulator/
 #    per-episode labels and moving samples
 #    (ws/src/snu_taxi_eval/reference/final_20261207*.csv: judge labels + the team's video-review labels)
 (cd ws/src/snu_taxi_eval && python3 harness/final_tally.py --fig "$ROOT/results/success_per_set.png") | tee results/tables_carla.txt
+# rear TTC filter ablation (Sec. IV-E): PlanT + filter on the same final set, success per set
+(cd ws/src/snu_taxi_eval && echo && echo "== Ablation: PlanT + rear TTC filter" && python3 harness/final_tally.py \
+  --labels reference/final_20261207_rear_filter.csv --metrics "" --samples "" --causes "") | tee -a results/tables_carla.txt
 
 # Fig. 1: every scenario segment of the final set on the campus loop. No CARLA server: the map's OpenDRIVE (assets/,
 # from the CARLA package) is read with the CARLA Python API's offline carla.Map (PyPI carla 0.9.15, installed into
