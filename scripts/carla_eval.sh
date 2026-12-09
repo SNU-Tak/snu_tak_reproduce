@@ -63,7 +63,7 @@ if [ ! -d "$D" ]; then
   git -C "$D" checkout -q dafcfc1
   for p in "$D"/*/; do [ "$(basename "$p")" = derived_object_msgs ] || touch "$p/COLCON_IGNORE"; done
 fi
-SKIP=(--packages-skip snu_taxi_rviz_panels)
+SKIP=(--packages-ignore snu_taxi_rviz_panels)   # RViz panel: not built (no OpenGL dev libs needed); bringup only exec-depends on it
 
 if [ "${DOCKER:-0}" = 1 ]; then
   IMG=snu-tak-eval:humble
