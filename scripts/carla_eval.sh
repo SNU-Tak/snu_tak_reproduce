@@ -8,7 +8,7 @@
 #        plant_PF              PlanT RL sim_v13h (arm PF)
 #        plant_PF_rear_filter  PlanT RL + rear TTC filter (arm PF, PLANTSIM_REAR_GUARD=1)
 #      about 5 h per run on an RTX 3090 Ti, videos ~40 GB per run (VIDEO=0: none, ~2.5 h)
-#   5. harness/review_episodes.py -> results/carla_rerun/<run>.csv, then scripts/carla_tables.py
+#   5. harness/review_episodes.py + episode_metrics.py per run, then harness/final_tally.py (success with 95 % CI, ride)
 # Labels: the judge's. The shipped results/carla/*.csv also carry the team's video-review labels (box contacts the
 # collision sensor missed, walkers walking into the ego's side = EXCLUDED); add such labels to <run dir>/manual_labels.csv
 # (config_id,arm,label,note) and rerun this script to apply them (finished episodes are skipped).
@@ -79,7 +79,8 @@ done
 # 5. labels and tables
 mkdir -p results/carla_rerun
 for r in $RUNS; do
-  run snu_tak_review 0 "python3 $ROOT/ws/src/snu_taxi_eval/harness/review_episodes.py $OUT/$r \
-      --write-ref $ROOT/results/carla_rerun/$r.csv > $ROOT/results/carla_rerun/$r.review.txt"
+  run snu_tak_review 0 "cd $ROOT/ws/src/snu_taxi_eval && python3 harness/review_episodes.py $OUT/$r > $OUT/$r/review.txt \
+    && python3 harness/episode_metrics.py $OUT/$r/episode_metrics.csv $OUT/$r \
+    && python3 harness/final_tally.py --labels $OUT/$r/episodes_reviewed.csv --metrics $OUT/$r/episode_metrics.csv" \
+    | tee "results/carla_rerun/$r.tally.txt"
 done
-python3 scripts/carla_tables.py results/carla_rerun | tee results/carla_rerun/tables_carla.md

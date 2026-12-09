@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SNU-Tak final report: one command on a clean checkout reproduces the quantitative tables and GIFs.
 #
-#   ./reproduce.sh           simulator tables + GIFs (one NVIDIA GPU, ~40 min) and the CARLA tables from the shipped
-#                            per-episode labels (results/carla/*.csv)                     -> results/
+#   ./reproduce.sh           simulator tables + GIFs (one NVIDIA GPU, ~40 min) and the CARLA tables from the report
+#                            runs' per-episode labels (snu_taxi_eval reference/)           -> results/
 #   ./reproduce.sh --carla   the same, then reruns the CARLA evaluation itself in a container with episode videos
 #                            (map download, docker build, ~5 h per planner)              -> results/carla_rerun/
 #
@@ -27,10 +27,16 @@ SAMPLING_PLANNER_ROOT=$ROOT/ws/src ws/src/SNU_Tak/tools/repro/reproduce.sh
 mkdir -p results/simulator
 cp -r ws/src/SNU_Tak/results/repro/. results/simulator/
 
-# 3. CARLA tables from the per-episode labels of the report's runs
-python3 scripts/carla_tables.py results/carla > results/tables_carla.md
-cat results/tables_carla.md
+# 3. CARLA tables (success per set with 95 % CI, ride quality) from the report runs' per-episode labels
+#    (ws/src/snu_taxi_eval/reference/final_20261207*.csv: judge labels + the team's video-review labels)
+(cd ws/src/snu_taxi_eval && python3 harness/final_tally.py) | tee results/tables_carla.txt
+for f in results/carla/*_reviewed.csv; do         # extra runs, e.g. the rear TTC filter
+  [ -e "$f" ] || continue
+  echo "== $(basename "$f" _reviewed.csv)" | tee -a results/tables_carla.txt
+  (cd ws/src/snu_taxi_eval && python3 harness/final_tally.py --labels "$ROOT/$f" --metrics "$ROOT/${f%_reviewed.csv}_metrics.csv") \
+    | tee -a results/tables_carla.txt
+done
 
 # 4. optional: the CARLA evaluation itself
 [ "$1" = --carla ] && scripts/carla_eval.sh
-echo "done: results/simulator/tables.md, results/simulator/gif/, results/tables_carla.md"
+echo "done: results/simulator/tables.md, results/simulator/gif/, results/tables_carla.txt"

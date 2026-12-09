@@ -20,7 +20,7 @@ git clone --recursive https://github.com/SNU-Tak/snu_tak_reproduce.git && cd snu
 | 시뮬레이터 단계별 표: 중간 발표 → BC + DAgger → RL → 최종, sampling planner (held-out 캠퍼스 창 3,520개, strict / goal / at-fault) | `ws/src/SNU_Tak/tools/repro/reproduce.sh` (seed 고정, batch 512) | `results/simulator/tables.md`, `*.json` |
 | 최종 정책의 장면 종류별 분해 | 같은 스크립트 | `results/simulator/final_by_category.json` |
 | GIF: 같은 장면에서 중간 발표 정책 vs 최종 정책 | 같은 스크립트 | `results/simulator/gif/*.gif` |
-| CARLA eval set v2 최종 세트(211개, 공식 207) 세트별 strict success: sampling planner, PlanT RL, PlanT RL + 후방 TTC 필터 | `scripts/carla_tables.py` ← `results/carla/*.csv` | `results/tables_carla.md` |
+| CARLA eval set v2 최종 세트(211개, 공식 207) 세트별 strict success(95 % CI)와 승차감: sampling planner, PlanT RL (+ 후방 TTC 필터) | `snu_taxi_eval` `harness/final_tally.py` ← `reference/final_20261207*.csv` (+ `results/carla/*_reviewed.csv`) | `results/tables_carla.txt` |
 | (`--carla`) CARLA 평가 재실행: 에피소드 영상, 판정 이벤트, trace, 위 표 | `scripts/carla_eval.sh` | `results/carla_rerun/` |
 
 보고서의 값: 시뮬레이터 strict 최종 0.712, planner 0.707 / CARLA 공식 성공 sampling 206 / 207 (99.5 %),
@@ -28,7 +28,7 @@ PlanT RL 192 / 205 (93.7 %), 후방 필터 196 / 205 (95.6 %). 합격선은 stri
 
 ## CARLA 결과의 재현 범위
 
-- `results/carla/<run>.csv`는 보고서에 쓴 실행의 에피소드별 라벨입니다(`snu_taxi_eval` `harness/review_episodes.py --write-ref` 형식).
+- 보고서 CARLA 실행의 에피소드별 라벨은 `ws/src/snu_taxi_eval/reference/final_20261207.csv`(+ `_manual_labels.csv`, `_metrics.csv`)에 있습니다.
   `label`은 영상 검토를 거친 최종 라벨, `judge_label`은 자동 판정입니다. 충돌 센서가 놓친 박스 접촉, ego 옆으로 걸어 들어온
   보행자(`EXCLUDED`)를 영상으로 정했습니다.
 - `--carla`는 같은 평가를 처음부터 다시 돌립니다. 지도 패키지(CARLA 0.9.16 빌드, `snu_eng_upper`, 4.9 GB)는 공개 Google Drive에서 받아
@@ -40,10 +40,9 @@ PlanT RL 192 / 205 (93.7 %), 후방 필터 196 / 205 (95.6 %). 합격선은 stri
 
 ```
 reproduce.sh               한 명령 재현
-scripts/carla_tables.py    에피소드 라벨 -> 세트별 표 (공식 세트·제외 규칙은 snu_taxi_eval과 같음)
 scripts/carla_eval.sh      CARLA 평가 재실행 (지도, 이미지, colcon, 평가, 검토, 표)
 docker/Dockerfile          CARLA 평가 환경: ROS 2 Humble, 지도 패키지의 carla wheel, PlanT 노드용 torch venv
-results/carla/             보고서 CARLA 실행의 에피소드별 라벨
+results/carla/             보고서에 더한 CARLA 실행(후방 TTC 필터)의 에피소드별 라벨·지표
 ws/src/                    팀 저장소 (submodule, 보고서 커밋에 고정)
 ```
 
