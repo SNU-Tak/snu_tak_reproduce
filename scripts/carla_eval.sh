@@ -6,9 +6,9 @@
 #   4. snu_taxi_eval harness/run_eval.sh (the team's one-command CARLA evaluation):
 #        report      sampling planner (arm A0v2) + PlanT RL sim_v13h (arm PF)
 #        rear_filter PlanT RL + rear TTC filter (arm PF, --rear-filter)
-#      default (quick check, ~25 min): one config per set (G6 base, J17 J1 dt -1.5, W200 stand_dash, JP17 gap 7.5,
-#        Bmatd gap 8) for both arms, and Bmatd gap 8 with the rear filter (PlanT fails it without, passes with);
-#        result.md compares every judge label with the report's run.
+#      default (quick check, 3 episodes, ~8 min): the bus-stop departure Bmatd gap 8 s for the sampling planner
+#        (passes), PlanT (hits the bus coming from behind, as in the report) and PlanT + rear filter (waits, passes);
+#        result.md compares the judge labels with the report's run.
 #      FULL=1: the whole final set (211 configs), about 5 h per arm on an RTX 3090 Ti, videos ~40 GB per arm.
 #      VIDEO=0: no videos.
 #      Each folder gets share/result.md (success with 95 % CI, ride quality, judge labels vs the report's run,
@@ -70,8 +70,7 @@ mkdir -p "$OUT"
 V=$([ "${VIDEO:-1}" = 1 ] && echo --video)
 for r in $RUNS; do
   case $r in
-    report) opt="--arms A0v2,PF"; quick=(G6__base 'J17_J1__dt=-1\.5,v_o=6' 'W200__ped_mode=cross,ttc=1,profile=stand_dash,timing=conflict'
-                                         'JP17__gap_s=7\.5' 'Bmatd__variant=gap8,gap_s=8,lead_mode=go') ;;
+    report) opt="--arms A0v2,PF"; quick=('Bmatd__variant=gap8,gap_s=8,lead_mode=go') ;;
     rear_filter) opt="--arms PF --rear-filter"; quick=('Bmatd__variant=gap8,gap_s=8,lead_mode=go') ;;
     *) echo "unknown run $r"; exit 2 ;;
   esac

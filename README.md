@@ -7,7 +7,7 @@ CARLA 평가의 에피소드별 라벨만 있습니다.
 ```bash
 git clone --recursive https://github.com/SNU-Tak/snu_tak_reproduce.git && cd snu_tak_reproduce
 ./reproduce.sh            # 시뮬레이터 표 + GIF (GPU 1장, 약 40분), CARLA 표 (에피소드 라벨에서 집계)  -> results/
-./reproduce.sh --carla    # + CARLA 평가를 컨테이너에서 세트별 대표 장면만 다시 실행 (영상 포함, 약 25분)  -> results/carla_rerun/
+./reproduce.sh --carla    # + CARLA 평가를 컨테이너에서 대표 장면 하나로 확인 (정류장 출발, 3개 planner, 영상 포함, 약 8분)  -> results/carla_rerun/
 ./reproduce.sh --carla-full   # 최종 세트 211개 전체 (planner당 약 5시간)  -> results/carla_rerun_full/
 ```
 

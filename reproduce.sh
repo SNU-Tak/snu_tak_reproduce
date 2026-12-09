@@ -4,7 +4,7 @@
 #   ./reproduce.sh           simulator tables + GIFs (one NVIDIA GPU, ~40 min) and the CARLA tables from the report
 #                            runs' per-episode labels (snu_taxi_eval reference/)           -> results/
 #   ./reproduce.sh --carla   the same, then reruns the CARLA evaluation in a container with episode videos on one
-#                            config per set + the rear-filter case (map download, docker build, ~25 min + setup)
+#                            bus-stop departure for all three planners (map download, docker build, ~8 min + setup)
 #                            and compares every label with the report's run              -> results/carla_rerun/
 #   ./reproduce.sh --carla-full   the whole final set (211 configs) instead, ~5 h per planner -> results/carla_rerun_full/
 #
