@@ -38,6 +38,16 @@ cp -r ws/src/SNU_Tak/results/repro/. results/simulator/
 # rear TTC filter ablation (Sec. IV-E): PlanT + filter on the same final set, success per set
 (cd ws/src/snu_taxi_eval && echo && echo "== Ablation: PlanT + rear TTC filter" && python3 harness/final_tally.py \
   --labels reference/final_20261207_rear_filter.csv --metrics "" --samples "" --causes "") | tee -a results/tables_carla.txt
+# CARLA column of the checkpoint table (Table III): the same 10 scenes for each training stage and the planner
+python3 - ws/src/snu_taxi_eval/reference/checkpoint_fail_scenes.csv <<'PY' | tee -a results/tables_carla.txt
+import collections, csv, sys
+n = collections.OrderedDict()
+for r in csv.DictReader(open(sys.argv[1])):
+    k = n.setdefault(r["row"], [0, 0]); k[0] += r["label"] == "SUCCESS"; k[1] += 1
+print("\n== CARLA, 10 failure scenes per checkpoint (Table III)")
+for row, (ok, total) in n.items():
+    print(f"{row:28s} {ok}/{total}")
+PY
 
 # Fig. 1: every scenario segment of the final set on the campus loop. No CARLA server: the map's OpenDRIVE (assets/,
 # from the CARLA package) is read with the CARLA Python API's offline carla.Map (PyPI carla 0.9.15, installed into

@@ -79,6 +79,7 @@ if [ "${DOCKER:-0}" = 1 ]; then
   fi
   run() {  # run <command>
     docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME="$HOME" -e USER="$USER" \
+      ${SNU_TAXI_TIMING_DIR:+-e SNU_TAXI_TIMING_DIR="$SNU_TAXI_TIMING_DIR"} \
       -v /etc/passwd:/etc/passwd:ro -v "$HOME:$HOME" -v "$ROOT:$ROOT" "${GPU[@]}" -e NVIDIA_DRIVER_CAPABILITIES=all \
       $IMG bash -c "source /opt/ros/humble/setup.bash && $1"
   }
@@ -108,7 +109,21 @@ for r in $RUNS; do
   esac
   if [ "${FULL:-0}" != 1 ]; then for c in "${quick[@]}"; do opt="$opt --only '^$c\$'"; done; fi
   echo "== CARLA eval $r: report in $OUT/$r/share/result.md"
+  export SNU_TAXI_TIMING_DIR=$OUT/$r/timing     # decision-cycle compute time per planner node (Sec. IV-F)
   run "cd $ROOT/ws/src/snu_taxi_eval && mkdir -p results && harness/run_eval.sh $OUT/$r $opt $V \
       --server-dir $MAP --rl-python $RLPY"
 done
-echo "done: $(ls "$OUT"/*/share/result.md)"
+# decision-cycle times on this machine (the report's: Core Ultra 7 270K Plus, RTX 5090); the first 5 cycles of
+# each node process (CUDA warm-up at rest) are left out
+python3 - "$OUT" <<'PY' | tee "$OUT/timing.txt"
+import glob, os, statistics, sys
+for node in ("sampling", "rl"):
+    ms = []
+    for f in glob.glob(os.path.join(sys.argv[1], "*", "timing", f"{node}_planner_*.csv")):
+        ms += [float(x) for x in open(f).read().split()][5:]
+    if ms:
+        ms.sort()
+        print(f"{node} planner: {len(ms)} cycles, median {statistics.median(ms):.1f} ms, "
+              f"p99 {ms[min(len(ms) - 1, int(0.99 * len(ms)))]:.1f} ms")
+PY
+echo "done: $(ls "$OUT"/*/share/result.md) $OUT/timing.txt"

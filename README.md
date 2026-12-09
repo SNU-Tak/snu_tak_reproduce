@@ -30,9 +30,9 @@ Docker로 돌리려면 `scripts/install_prereqs.sh --docker`(sudo 필요)로 Doc
 | 시뮬레이터 단계별 표: 중간 발표 → BC + DAgger → RL → 최종, sampling planner (held-out 캠퍼스 창 3,520개, strict / goal / at-fault) | `ws/src/SNU_Tak/tools/repro/reproduce.sh` (seed 고정, batch 512) | `results/simulator/tables.md`, `*.json` |
 | 최종 정책의 장면 종류별 분해 | 같은 스크립트 | `results/simulator/final_by_category.json` |
 | GIF: 같은 장면에서 중간 발표 정책 vs 최종 정책 | 같은 스크립트 | `results/simulator/gif/*.gif` |
-| CARLA 최종 세트(211개, 공식 207) 세트별 strict success(95 % CI), McNemar, 실패 원인, 승차감 / 그림 2 (세트별 성공률) | `snu_taxi_eval` `harness/final_tally.py` ← `reference/final_20261207*` | `results/tables_carla.txt`, `results/success_per_set.png` |
+| CARLA 최종 세트(211개, 공식 207) 세트별 strict success(95 % CI), McNemar, 실패 원인, 승차감, 후방 필터, 표 III의 CARLA 열(체크포인트별 10개 장면) / 그림 2 (세트별 성공률) | `snu_taxi_eval` `harness/final_tally.py` ← `reference/final_20261207*`, `reference/checkpoint_fail_scenes.csv` | `results/tables_carla.txt`, `results/success_per_set.png` |
 | 그림 1: 최종 세트의 모든 장면 구간을 표시한 캠퍼스 지도 | `snu_taxi_eval` `harness/draw_overview_all.py` (+ `assets/snu_eng_upper.xodr.gz`) | `results/overview_all.png` |
-| (`--carla`) CARLA 평가 재실행: 에피소드 영상, 판정 이벤트, trace, 세트별 표·승차감·기준 결과 대조 | `scripts/carla_eval.sh` → `snu_taxi_eval` `harness/run_eval.sh` | `results/carla_rerun/<report\|rear_filter>/share/result.md` |
+| (`--carla`) CARLA 평가 재실행: 에피소드 영상, 판정 이벤트, trace, 세트별 표·승차감·기준 결과 대조 | `scripts/carla_eval.sh` → `snu_taxi_eval` `harness/run_eval.sh` | `results/carla_rerun/<report\|rear_filter>/share/result.md`, 결정 주기 시간 `results/carla_rerun/timing.txt` |
 
 보고서의 값: 시뮬레이터 strict 최종 0.712, planner 0.707 / CARLA 공식 성공 sampling 206 / 207 (99.5 %),
 PlanT RL 192 / 205 (93.7 %), 후방 필터 196 / 205 (95.6 %). 합격선은 strict success 90.6 %입니다.
