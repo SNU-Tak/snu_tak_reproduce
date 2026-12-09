@@ -34,6 +34,9 @@ def final_configs():
 def main():
     cfg = final_configs()
     files = sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else "results/carla", "*.csv")))
+    if not files:
+        print("no per-episode label tables (results/carla/*.csv)")
+        return
     names = [n for n in RUNS if any(os.path.basename(f)[:-4] == n for f in files)]
     names += [os.path.basename(f)[:-4] for f in files if os.path.basename(f)[:-4] not in names]
     stats, notes = {}, []
