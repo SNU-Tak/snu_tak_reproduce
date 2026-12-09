@@ -3,8 +3,10 @@
 #
 #   ./reproduce.sh           simulator tables + GIFs (one NVIDIA GPU, ~40 min) and the CARLA tables from the report
 #                            runs' per-episode labels (snu_taxi_eval reference/)           -> results/
-#   ./reproduce.sh --carla   the same, then reruns the CARLA evaluation itself in a container with episode videos
-#                            (map download, docker build, ~5 h per planner)              -> results/carla_rerun/
+#   ./reproduce.sh --carla   the same, then reruns the CARLA evaluation in a container with episode videos on one
+#                            config per set + the rear-filter case (map download, docker build, ~25 min + setup)
+#                            and compares every label with the report's run              -> results/carla_rerun/
+#   ./reproduce.sh --carla-full   the whole final set (211 configs) instead, ~5 h per planner -> results/carla_rerun_full/
 #
 # Needs: git + git-lfs, conda (Miniconda), an NVIDIA GPU with CUDA 12 drivers; for --carla also docker with the NVIDIA
 # Container Toolkit. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
@@ -39,4 +41,5 @@ done
 
 # 4. optional: the CARLA evaluation itself
 [ "$1" = --carla ] && scripts/carla_eval.sh
+[ "$1" = --carla-full ] && FULL=1 scripts/carla_eval.sh
 echo "done: results/simulator/tables.md, results/simulator/gif/, results/tables_carla.txt"
