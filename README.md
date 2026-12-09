@@ -21,7 +21,7 @@ git clone --recursive https://github.com/SNU-Tak/snu_tak_reproduce.git && cd snu
 | 최종 정책의 장면 종류별 분해 | 같은 스크립트 | `results/simulator/final_by_category.json` |
 | GIF: 같은 장면에서 중간 발표 정책 vs 최종 정책 | 같은 스크립트 | `results/simulator/gif/*.gif` |
 | CARLA eval set v2 최종 세트(211개, 공식 207) 세트별 strict success(95 % CI)와 승차감: sampling planner, PlanT RL (+ 후방 TTC 필터) | `snu_taxi_eval` `harness/final_tally.py` ← `reference/final_20261207*.csv` (+ `results/carla/*_reviewed.csv`) | `results/tables_carla.txt` |
-| (`--carla`) CARLA 평가 재실행: 에피소드 영상, 판정 이벤트, trace, 위 표 | `scripts/carla_eval.sh` | `results/carla_rerun/` |
+| (`--carla`) CARLA 평가 재실행: 에피소드 영상, 판정 이벤트, trace, 세트별 표·승차감·기준 결과 대조 | `scripts/carla_eval.sh` → `snu_taxi_eval` `harness/run_eval.sh` | `results/carla_rerun/<report\|rear_filter>/share/result.md` |
 
 보고서의 값: 시뮬레이터 strict 최종 0.712, planner 0.707 / CARLA 공식 성공 sampling 206 / 207 (99.5 %),
 PlanT RL 192 / 205 (93.7 %), 후방 필터 196 / 205 (95.6 %). 합격선은 strict success 90.6 %입니다.
