@@ -35,8 +35,8 @@ IMG=snu-tak-eval:humble
 if [ ! -x "$MAP/CarlaUE4.sh" ]; then
   mkdir -p map
   if [ ! -f map/snu_upper_eng_v3.3.tar.gz ]; then
-    python3 -m pip install --user -q gdown
-    python3 -m gdown "$MAP_ID" -O map/snu_upper_eng_v3.3.tar.gz
+    [ -x map/.venv/bin/gdown ] || { python3 -m venv map/.venv && map/.venv/bin/pip install -q gdown; }   # PEP 668 safe
+    map/.venv/bin/gdown "$MAP_ID" -O map/snu_upper_eng_v3.3.tar.gz
   fi
   echo "$MAP_SHA  map/snu_upper_eng_v3.3.tar.gz" | sha256sum -c
   mkdir -p "$MAP" && tar -xzf map/snu_upper_eng_v3.3.tar.gz -C "$MAP"
