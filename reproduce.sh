@@ -31,17 +31,18 @@ SAMPLING_PLANNER_ROOT=$ROOT/ws/src ws/src/SNU_Tak/tools/repro/reproduce.sh
 mkdir -p results/simulator
 cp -r ws/src/SNU_Tak/results/repro/. results/simulator/
 
-# 3. CARLA tables (success per set with 95 % CI, ride quality) from the report runs' per-episode labels
+# 3. CARLA tables (success per set with 95 % CI, McNemar, failure causes, ride quality) and Fig. 2 from the report runs'
+#    per-episode labels and moving samples
 #    (ws/src/snu_taxi_eval/reference/final_20261207*.csv: judge labels + the team's video-review labels)
-(cd ws/src/snu_taxi_eval && python3 harness/final_tally.py) | tee results/tables_carla.txt
-for f in results/carla/*_reviewed.csv; do         # extra runs, e.g. the rear TTC filter
-  [ -e "$f" ] || continue
-  echo "== $(basename "$f" _reviewed.csv)" | tee -a results/tables_carla.txt
-  (cd ws/src/snu_taxi_eval && python3 harness/final_tally.py --labels "$ROOT/$f" --metrics "$ROOT/${f%_reviewed.csv}_metrics.csv") \
-    | tee -a results/tables_carla.txt
-done
+(cd ws/src/snu_taxi_eval && python3 harness/final_tally.py --fig "$ROOT/results/success_per_set.png") | tee results/tables_carla.txt
+
+# Fig. 1: every scenario segment of the final set on the campus loop (the map's OpenDRIVE is in assets/, from the
+# CARLA package, so no server is needed)
+mkdir -p results/.cache && gzip -dc assets/snu_eng_upper.xodr.gz > results/.cache/snu_eng_upper.xodr
+(cd ws/src/snu_taxi_eval && SNU_TAXI_XODR="$ROOT/results/.cache/snu_eng_upper.xodr" \
+  python3 harness/draw_overview_all.py --out "$ROOT/results/overview_all.png")
 
 # 4. optional: the CARLA evaluation itself
 [ "$1" = --carla ] && scripts/carla_eval.sh
 [ "$1" = --carla-full ] && FULL=1 scripts/carla_eval.sh
-echo "done: results/simulator/tables.md, results/simulator/gif/, results/tables_carla.txt"
+echo "done: results/simulator/tables.md, results/simulator/gif/, results/tables_carla.txt, results/success_per_set.png, results/overview_all.png"
