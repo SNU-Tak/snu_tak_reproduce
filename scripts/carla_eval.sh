@@ -24,7 +24,8 @@ set -eo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 RUNS=${RUNS:-report rear_filter}
-OUT=${OUT:-$ROOT/results/carla_rerun$([ "${FULL:-0}" = 1 ] && echo _full)}
+SUFFIX=""; [ "${FULL:-0}" = 1 ] && SUFFIX=_full
+OUT=${OUT:-$ROOT/results/carla_rerun$SUFFIX}
 MAP=$ROOT/map/snu_upper_eng_v3.3
 MAP_ID=${MAP_ID:-1flCF-jET96KujWgg3iU6JAhlvB0eTYQF}
 MAP_SHA=${MAP_SHA:-87a9377870c07d796436937cefc79f7db9460b03b907ebd5e8ff5676ce46d7df}
@@ -67,7 +68,7 @@ run() {  # run <name> <env> <command>
 
 # 4. eval (port 3000; one folder at a time; the same command resumes)
 mkdir -p "$OUT"
-V=$([ "${VIDEO:-1}" = 1 ] && echo --video)
+V=""; [ "${VIDEO:-1}" = 1 ] && V=--video
 for r in $RUNS; do
   case $r in
     report) opt="--arms A0v2,PF"; quick=('Bmatd__variant=gap8,gap_s=8,lead_mode=go') ;;
