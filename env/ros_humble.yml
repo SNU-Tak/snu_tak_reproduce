@@ -1,0 +1,40 @@
+# ROS 2 Humble for the CARLA evaluation stack, without sudo (RoboStack on conda-forge). Checked on Ubuntu 24.04, 12-09.
+#   conda env create -f env/ros_humble.yml        (scripts/setup_ros_env.sh does this and builds ws/)
+# Pins found while building ws/ (12-09): empy 3.3.4 (rosidl templates fail with empy 4), gcc 12 (gcc 15 breaks the
+# Humble message headers), libtiff 4.4 (the CARLA 0.9.16 wheel links libtiff.so.5).
+name: snu_tak_ros
+channels:
+  - conda-forge
+  - robostack-staging
+dependencies:
+  - python=3.10
+  - ros-humble-ros-base
+  - ros-humble-cv-bridge
+  - ros-humble-rviz2
+  - ros-humble-pluginlib
+  - ros-humble-visualization-msgs
+  - ros-humble-diagnostic-msgs
+  - ros-humble-shape-msgs
+  - ros-humble-tf2-msgs
+  - ros-humble-rosgraph-msgs
+  - ros-humble-tf2-ros
+  - ros-humble-tf2-geometry-msgs
+  - colcon-common-extensions
+  - empy=3.3.4
+  - lark
+  - catkin_pkg
+  - gcc_linux-64=12.*
+  - gxx_linux-64=12.*
+  - cmake
+  - make
+  - ninja
+  - pkg-config
+  - yaml-cpp
+  - libtiff=4.4
+  - transforms3d
+  - pyyaml
+  - pillow
+  - numpy
+  - networkx
+  - ffmpeg
+  - gdown

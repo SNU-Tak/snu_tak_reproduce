@@ -11,13 +11,16 @@ git clone --recursive https://github.com/SNU-Tak/snu_tak_reproduce.git && cd snu
 ./reproduce.sh --carla-full   # 최종 세트 211개 전체 (planner당 약 5시간)  -> results/carla_rerun_full/
 ```
 
-필요한 것: NVIDIA GPU와 드라이버(CUDA 12 이상)가 있는 Ubuntu 22.04 / 24.04 PC. 나머지(git-lfs, Docker, NVIDIA Container Toolkit과 CDI 설정,
-Miniconda)는 처음 한 번 `scripts/install_prereqs.sh`로 설치합니다(sudo 필요). ROS 2 Humble과 CARLA 평가 스택은 Docker 이미지
-안에 들어가므로 호스트에 ROS를 설치할 필요가 없습니다.
+필요한 것: NVIDIA GPU와 드라이버가 있는 Ubuntu 22.04 / 24.04 PC. **sudo, ROS, Docker는 필요 없습니다.**
+Miniconda와 git-lfs는 clone한 뒤 처음 한 번 `scripts/install_prereqs.sh`로 설치합니다. 나머지는 스크립트가 conda 환경으로 설치합니다.
+- `snu_tak`: 정책 환경 (torch, PolicyFlow)
+- `snu_tak_ros` (`--carla`만): ROS 2 Humble (RoboStack, `env/ros_humble.yml`). CARLA 서버는 호스트 GPU에서 바로 돕니다.
 
 ```bash
-scripts/install_prereqs.sh      # clone한 뒤 처음 한 번 (이미 있는 것은 건너뜀). 끝나면 새 셸을 엽니다
+scripts/install_prereqs.sh      # 처음 한 번 (이미 있는 것은 건너뜀)
 ```
+Docker로 돌리려면 `scripts/install_prereqs.sh --docker`(sudo 필요)로 Docker와 NVIDIA Container Toolkit을 깔고 `DOCKER=1 scripts/carla_eval.sh`.
+
 학습된 가중치는 git LFS로 함께 받습니다. 모델을 다시 학습할 필요는 없습니다(원하면 `ws/src/SNU_Tak/REPRODUCE.md` 3절).
 
 ## 무엇이 나오나
@@ -47,9 +50,10 @@ PlanT RL 192 / 205 (93.7 %), 후방 필터 196 / 205 (95.6 %). 합격선은 stri
 
 ```
 reproduce.sh               한 명령 재현
-scripts/install_prereqs.sh 호스트 준비: git-lfs, Docker, NVIDIA Container Toolkit(+CDI), Miniconda
+scripts/install_prereqs.sh 호스트 준비 (sudo 없이): Miniconda, git-lfs. --docker: Docker + NVIDIA Container Toolkit
+env/ros_humble.yml         ROS 2 Humble conda 환경 (RoboStack; empy 3.3.4, gcc 12, libtiff 4.4 고정)
 scripts/carla_eval.sh      CARLA 평가 재실행 (지도, 이미지, colcon, 평가, 검토, 표)
-docker/Dockerfile          CARLA 평가 환경: ROS 2 Humble, 지도 패키지의 carla wheel, PlanT 노드용 torch venv
+docker/Dockerfile          (DOCKER=1) 같은 평가 환경의 컨테이너판
 results/carla/             보고서에 더한 CARLA 실행(후방 TTC 필터)의 에피소드별 라벨·지표
 ws/src/                    팀 저장소 (submodule, 보고서 커밋에 고정)
 ```

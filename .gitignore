@@ -4,3 +4,7 @@ results/carla_rerun/
 results/tables_carla.txt
 docker/*.whl
 docker/requirements-train.txt
+ws/build/
+ws/install/
+ws/log/
+ws/src/_deps/

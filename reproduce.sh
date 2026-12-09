@@ -8,11 +8,12 @@
 #                            and compares every label with the report's run              -> results/carla_rerun/
 #   ./reproduce.sh --carla-full   the whole final set (211 configs) instead, ~5 h per planner -> results/carla_rerun_full/
 #
-# Needs: an NVIDIA GPU with its driver; the rest (git-lfs, conda, docker + NVIDIA Container Toolkit for --carla; ROS runs
-# inside the image) comes from scripts/install_prereqs.sh. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
+# Needs: an NVIDIA GPU with its driver; Miniconda + git-lfs from scripts/install_prereqs.sh (no sudo). Everything else,
+# ROS 2 Humble for --carla included, is installed as conda envs by the scripts. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
 set -eo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD
+command -v conda >/dev/null || { [ -x "$HOME/miniconda3/bin/conda" ] && export PATH=$HOME/miniconda3/bin:$PATH; }
 command -v git-lfs >/dev/null || { echo "git-lfs is needed: scripts/install_prereqs.sh"; exit 1; }
 git submodule update --init --recursive
 git -C ws/src/SNU_Tak lfs pull                       # trained weights + held-out eval windows
