@@ -36,10 +36,12 @@ cp -r ws/src/SNU_Tak/results/repro/. results/simulator/
 #    (ws/src/snu_taxi_eval/reference/final_20261207*.csv: judge labels + the team's video-review labels)
 (cd ws/src/snu_taxi_eval && python3 harness/final_tally.py --fig "$ROOT/results/success_per_set.png") | tee results/tables_carla.txt
 
-# Fig. 1: every scenario segment of the final set on the campus loop (the map's OpenDRIVE is in assets/, from the
-# CARLA package, so no server is needed)
+# Fig. 1: every scenario segment of the final set on the campus loop. No CARLA server: the map's OpenDRIVE (assets/,
+# from the CARLA package) is read with the CARLA Python API's offline carla.Map (PyPI carla 0.9.15, installed into
+# results/.cache, the conda envs are not touched)
 mkdir -p results/.cache && gzip -dc assets/snu_eng_upper.xodr.gz > results/.cache/snu_eng_upper.xodr
-(cd ws/src/snu_taxi_eval && SNU_TAXI_XODR="$ROOT/results/.cache/snu_eng_upper.xodr" \
+[ -d results/.cache/carla/carla ] || pip install -q --no-deps --target results/.cache/carla carla==0.9.15
+(cd ws/src/snu_taxi_eval && PYTHONPATH="$ROOT/results/.cache/carla" SNU_TAXI_XODR="$ROOT/results/.cache/snu_eng_upper.xodr" \
   python3 harness/draw_overview_all.py --out "$ROOT/results/overview_all.png")
 
 # 4. optional: the CARLA evaluation itself
