@@ -1,0 +1,33 @@
+[submodule "ws/src/SNU_Tak"]
+	path = ws/src/SNU_Tak
+	url = ../SNU_Tak_RL.git
+[submodule "ws/src/snu_taxi_eval"]
+	path = ws/src/snu_taxi_eval
+	url = ../snu_taxi_eval.git
+[submodule "ws/src/snu_taxi_rl_planner"]
+	path = ws/src/snu_taxi_rl_planner
+	url = ../snu_taxi_rl_planner.git
+[submodule "ws/src/snu_taxi_sampling_planner"]
+	path = ws/src/snu_taxi_sampling_planner
+	url = ../snu_taxi_sampling_planner.git
+[submodule "ws/src/snu_taxi_actuation"]
+	path = ws/src/snu_taxi_actuation
+	url = ../snu_taxi_actuation.git
+[submodule "ws/src/carla_snu_taxi_project"]
+	path = ws/src/carla_snu_taxi_project
+	url = ../carla_snu_taxi_project.git
+[submodule "ws/src/snu_taxi_offline_route"]
+	path = ws/src/snu_taxi_offline_route
+	url = ../snu_taxi_offline_route.git
+[submodule "ws/src/snu_taxi_perception"]
+	path = ws/src/snu_taxi_perception
+	url = ../snu_taxi_perception.git
+[submodule "ws/src/snu_taxi_interfaces"]
+	path = ws/src/snu_taxi_interfaces
+	url = ../snu_taxi_interfaces.git
+[submodule "ws/src/carla-ros-bridge"]
+	path = ws/src/carla-ros-bridge
+	url = ../carla-ros-bridge.git
+[submodule "ws/src/ros-carla-msgs"]
+	path = ws/src/ros-carla-msgs
+	url = ../ros-carla-msgs.git

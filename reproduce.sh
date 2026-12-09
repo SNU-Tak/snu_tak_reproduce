@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# SNU-Tak final report: one command on a clean checkout reproduces the quantitative tables and GIFs.
+#
+#   ./reproduce.sh           simulator tables + GIFs (one NVIDIA GPU, ~40 min) and the CARLA tables from the shipped
+#                            per-episode labels (results/carla/*.csv)                     -> results/
+#   ./reproduce.sh --carla   the same, then reruns the CARLA evaluation itself in a container with episode videos
+#                            (map download, docker build, ~5 h per planner)              -> results/carla_rerun/
+#
+# Needs: git + git-lfs, conda (Miniconda), an NVIDIA GPU with CUDA 12 drivers; for --carla also docker with the NVIDIA
+# Container Toolkit. Env: ENV (conda env name, default snu_tak), CUDA (torch wheels, default cu124; RTX 50: cu128).
+set -eo pipefail
+cd "$(dirname "$0")"
+ROOT=$PWD
+command -v git-lfs >/dev/null || { echo "git-lfs is needed (apt install git-lfs)"; exit 1; }
+git submodule update --init --recursive
+git -C ws/src/SNU_Tak lfs pull                       # trained weights + held-out eval windows
+
+# 1. environment (conda env with torch, the vendored PolicyFlow; checked by a 1-minute CPU smoke test)
+command -v conda >/dev/null || { echo "conda is needed (Miniconda)"; exit 1; }
+eval "$(conda shell.bash hook)"
+ENV=${ENV:-snu_tak}
+conda env list | grep -qE "^$ENV[[:space:]]" || ENV=$ENV ws/src/SNU_Tak/tools/setup_env.sh
+conda activate "$ENV"
+
+# 2. simulator: stage table, planner row, per-category breakdown, GIFs (fixed seeds, batch 512)
+SAMPLING_PLANNER_ROOT=$ROOT/ws/src ws/src/SNU_Tak/tools/repro/reproduce.sh
+mkdir -p results/simulator
+cp -r ws/src/SNU_Tak/results/repro/. results/simulator/
+
+# 3. CARLA tables from the per-episode labels of the report's runs
+python3 scripts/carla_tables.py results/carla > results/tables_carla.md
+cat results/tables_carla.md
+
+# 4. optional: the CARLA evaluation itself
+[ "$1" = --carla ] && scripts/carla_eval.sh
+echo "done: results/simulator/tables.md, results/simulator/gif/, results/tables_carla.md"
